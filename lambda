@@ -1,0 +1,48 @@
+import json
+import boto3
+
+bedrock = boto3.client("bedrock-runtime", region_name="us-east-1")
+
+def lambda_handler(event, context):
+
+    prompt = """
+Create today's study plan.
+
+Subjects:
+- DBMS
+- Java
+- Python
+
+Available Time:
+6 PM to 9 PM
+
+Include:
+1. Timetable
+2. One short break
+3. One motivational quote
+"""
+
+    body = {
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "text": prompt
+                    }
+                ]
+            }
+        ]
+    }
+
+    response = bedrock.invoke_model(
+        modelId="amazon.nova-lite-v1:0",
+        body=json.dumps(body)
+    )
+
+    result = json.loads(response["body"].read())
+
+    return {
+        "statusCode": 200,
+        "body": json.dumps(result)
+    }
